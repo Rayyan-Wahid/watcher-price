@@ -1,0 +1,7 @@
+test/node_modules/
+test/.browsers/
+test/failure-*.png
+.demo-profile/
+screenshots/
+dist/
+*.zip

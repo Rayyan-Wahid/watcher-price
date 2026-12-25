@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Watcher — Price</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 17l5-5 4 3 6-7 3 3"/>
+          <path d="M15 8h6v6"/>
+        </svg>
+      </span>
+      <span class="name">Watcher</span>
+      <span class="tag">price</span>
+    </div>
+    <button id="checkAll" class="ghost" type="button" title="Check every watch right now">Check all</button>
+  </header>
+
+  <button id="pick" class="pick" type="button">
+    <span class="plus" aria-hidden="true">+</span>
+    <span>Watch price on this page</span>
+  </button>
+  <p class="pick-hint">Opens a picker — click the price on the page. <kbd>Esc</kbd> cancels.</p>
+
+  <div class="controls">
+    <label class="field" for="interval">Check every
+      <select id="interval">
+        <option value="1">1 minute</option>
+        <option value="5">5 minutes</option>
+        <option value="15">15 minutes</option>
+        <option value="30">30 minutes</option>
+        <option value="60">1 hour</option>
+      </select>
+    </label>
+    <label class="check" for="notify">
+      <input type="checkbox" id="notify"> Notify on change
+    </label>
+  </div>
+
+  <section class="push" aria-labelledby="pushTitle">
+    <div class="push-head">
+      <span id="pushTitle" class="push-title">Phone push</span>
+      <span class="push-opt">optional · ntfy</span>
+    </div>
+    <div class="push-row">
+      <input id="ntfy" type="text" placeholder="your-topic or ntfy.sh/your-topic" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="ntfy topic or URL">
+      <button id="ntfyTest" class="mini" type="button">Send test</button>
+    </div>
+    <p class="push-hint">Install the free <strong>ntfy</strong> app, subscribe to the same topic, then hit Send test. Pick something hard to guess — the topic acts like a password.</p>
+  </section>
+
+  <main id="list" class="list" aria-live="polite"></main>
+  <p id="empty" class="empty" hidden>
+    <strong>No prices watched yet.</strong><br>
+    Open a product page, click <em>Watch price on this page</em>, then click the price itself.
+  </p>
+
+  <footer class="foot">Local-only by default. Optional phone push via ntfy.</footer>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="price-core.js"></script>
+  <script src="ntfy-core.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

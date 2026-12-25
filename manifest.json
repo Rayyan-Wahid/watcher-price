@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Watcher — Price",
+  "short_name": "Watcher",
+  "version": "0.2.0",
+  "description": "Click a price on any page. Get notified when it goes up or down. Runs locally in your browser — optional phone push via ntfy.",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "alarms", "notifications", "scripting", "activeTab"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Watcher — Price",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

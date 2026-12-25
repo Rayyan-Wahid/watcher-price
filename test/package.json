@@ -1,0 +1,15 @@
+{
+  "name": "watcher-price-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "unit": "node --test unit.test.mjs",
+    "e2e": "node e2e.mjs",
+    "popup-flow": "node popup-flow.mjs",
+    "ntfy": "node ntfy-flow.mjs",
+    "real-site": "node real-site.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}
