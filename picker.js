@@ -23,21 +23,30 @@
 
   const box = document.createElement('div');
   box.id = '__watcher_pick_box';
-  box.style.cssText = 'position:fixed;display:none;pointer-events:none;box-sizing:border-box;border:2px solid #3b82f6;background:rgba(59,130,246,.14);border-radius:5px;box-shadow:0 0 0 3px rgba(59,130,246,.22);';
+  box.style.cssText = 'position:fixed;display:none;pointer-events:none;box-sizing:border-box;border:2px solid #1a73e8;background:rgba(26,115,232,.10);border-radius:2px;';
 
   const tip = document.createElement('div');
   tip.id = '__watcher_pick_tip';
-  tip.style.cssText = 'position:fixed;display:none;pointer-events:none;max-width:320px;padding:6px 10px;border-radius:7px;background:#0f172a;color:#fff;font:600 12px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3);';
+  tip.style.cssText = 'position:fixed;display:none;pointer-events:none;max-width:320px;padding:4px 8px;border-radius:4px 4px 4px 0;background:#202124;color:#fff;font:500 12px/1.35 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.28);';
 
   const banner = document.createElement('div');
   banner.id = '__watcher_pick_banner';
-  banner.textContent = 'Click the price you want to watch  ·  Esc to cancel';
-  banner.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);pointer-events:none;padding:9px 16px;border-radius:999px;background:#0f172a;color:#fff;font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.35);';
+  banner.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);pointer-events:none;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:4px;background:#fff;border:1px solid #dadce0;color:#202124;font:500 12px/1.35 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.14);';
+  const bannerMain = document.createElement('span');
+  bannerMain.textContent = 'Click the price you want to watch';
+  const bannerDot = document.createElement('span');
+  bannerDot.textContent = '\u00b7';
+  bannerDot.style.color = '#9aa0a6';
+  const bannerEsc = document.createElement('span');
+  bannerEsc.textContent = 'Esc to cancel';
+  bannerEsc.style.color = '#5f6368';
+  bannerEsc.style.fontWeight = '400';
+  banner.append(bannerMain, bannerDot, bannerEsc);
 
   layer.append(box, tip, banner);
   document.documentElement.appendChild(layer);
 
-  const TOAST_BG = { ok: '#065f46', warn: '#92400e', error: '#b91c1c', info: '#334155' };
+  const TOAST_BG = '#202124';
   let toastTimer = 0;
   function toast(msg, kind) {
     let t = document.getElementById('__watcher_pick_toast');
@@ -47,7 +56,8 @@
       document.documentElement.appendChild(t);
     }
     t.textContent = msg;
-    t.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:' + Z + ';pointer-events:none;padding:10px 16px;border-radius:10px;color:#fff;font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:min(540px,90vw);text-align:center;background:' + (TOAST_BG[kind] || TOAST_BG.info) + ';';
+    t.dataset.kind = kind || 'info';
+    t.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:' + Z + ';pointer-events:none;padding:8px 14px;border-radius:4px;color:#fff;font:500 12.5px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.22);max-width:min(540px,90vw);text-align:center;background:' + TOAST_BG + ';';
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { t.remove(); }, kind === 'error' ? 4500 : 3200);
   }
@@ -110,7 +120,10 @@
     box.style.height = Math.max(r.height, 2) + 'px';
 
     tip.style.display = 'block';
-    tip.textContent = 'Watch ' + fmt(found.price.value, found.price.currency);
+    tip.textContent = 'Watch ';
+    const shown = document.createElement('b');
+    shown.textContent = fmt(found.price.value, found.price.currency);
+    tip.append(shown);
     const tw = tip.offsetWidth;
     const th = tip.offsetHeight;
     let top = r.top - th - 8;

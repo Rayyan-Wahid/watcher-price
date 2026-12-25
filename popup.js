@@ -10,17 +10,15 @@
     empty: $('empty'),
     pick: $('pick'),
     checkAll: $('checkAll'),
-    interval: $('interval'),
     notify: $('notify'),
     ntfy: $('ntfy'),
     ntfyTest: $('ntfyTest'),
     toast: $('toast')
   };
 
-  const INTERVALS = [1, 5, 15, 30, 60];
   const state = {
     watches: [],
-    settings: { intervalMin: 5, notify: true, ntfyUrl: '' },
+    settings: { notify: true, ntfyUrl: '' },
     activeTab: undefined,
     busy: new Set(),
     checkingAll: false
@@ -55,7 +53,11 @@
   }
 
   function settingsWithDefaults(s) {
-    return { intervalMin: 5, notify: true, ntfyUrl: '', ...(s || {}) };
+    const o = s || {};
+    return {
+      notify: o.notify !== false,
+      ntfyUrl: typeof o.ntfyUrl === 'string' ? o.ntfyUrl : ''
+    };
   }
 
   /* ----------------------------------------------------------------- render */
@@ -87,10 +89,10 @@
     const c = w.lastChange;
     if (c) {
       const amount = formatPrice(Math.abs(c.to - c.from), w.currency);
-      const pct = c.pct == null ? '' : ' (' + (c.pct > 0 ? '+' : '') + c.pct.toFixed(1) + '%)';
-      const badge = h('span', 'w-badge ' + c.dir, (c.dir === 'down' ? '\u25bc ' : '\u25b2 ') + amount + pct);
-      badge.title = (c.dir === 'down' ? 'Down from ' : 'Up from ') + formatPrice(c.from, w.currency);
-      priceRow.append(badge);
+      const pct = c.pct == null ? '' : ' (' + Math.abs(c.pct).toFixed(1) + '%)';
+      const change = h('span', 'w-change ' + c.dir, (c.dir === 'down' ? '\u2193 ' : '\u2191 ') + amount + pct);
+      change.title = (c.dir === 'down' ? 'Down from ' : 'Up from ') + formatPrice(c.from, w.currency);
+      priceRow.append(change);
     }
 
     const sub = h('div', 'w-sub');
@@ -108,11 +110,11 @@
 
     const actions = h('div', 'w-actions');
     const checking = state.busy.has(w.id);
-    const checkBtn = h('button', 'mini', checking ? 'Checking\u2026' : 'Check');
+    const checkBtn = h('button', 'text-btn', checking ? 'Checking\u2026' : 'Check');
     checkBtn.type = 'button';
     checkBtn.disabled = checking;
     checkBtn.addEventListener('click', () => checkOne(w.id));
-    const delBtn = h('button', 'mini ghost', 'Remove');
+    const delBtn = h('button', 'text-btn quiet', 'Remove');
     delBtn.type = 'button';
     delBtn.addEventListener('click', () => removeWatch(w.id));
     actions.append(checkBtn, delBtn);
@@ -124,14 +126,6 @@
 
   function render() {
     // settings controls
-    const iv = String(state.settings.intervalMin);
-    if (!Array.from(els.interval.options).some((o) => o.value === iv)) {
-      const opt = document.createElement('option');
-      opt.value = iv;
-      opt.textContent = iv + ' minutes';
-      els.interval.append(opt);
-    }
-    els.interval.value = iv;
     els.notify.checked = state.settings.notify !== false;
     if (document.activeElement !== els.ntfy) els.ntfy.value = state.settings.ntfyUrl || '';
 
@@ -192,7 +186,6 @@
       const o = await chrome.storage.local.get('settings');
       const next = { ...settingsWithDefaults(o.settings), ...patch };
       await chrome.storage.local.set({ settings: next });
-      chrome.runtime.sendMessage({ type: 'settingsChanged' }).catch(() => {});
     } catch (e) {
       toast('Could not save settings', 'error');
     }
@@ -264,7 +257,6 @@
   /* ------------------------------------------------------------------ wiring */
   els.pick.addEventListener('click', pickHandler());
   els.checkAll.addEventListener('click', checkAll);
-  els.interval.addEventListener('change', () => patchSettings({ intervalMin: Number(els.interval.value) }));
   els.notify.addEventListener('change', () => patchSettings({ notify: els.notify.checked }));
   els.ntfy.addEventListener('change', () => { saveNtfyInput(); });
   els.ntfy.addEventListener('keydown', (e) => {

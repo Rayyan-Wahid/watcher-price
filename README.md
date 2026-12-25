@@ -12,16 +12,16 @@ Click a price on any web page, get notified when it goes **up** or **down**. A l
 - **Click, don't code** — open the popup, click **Watch price on this page**, then click the price itself. The hover tooltip previews exactly what will be watched (`Watch $249.00`). `Esc` cancels; clicking a non-price element only warns.
 - **Generic detection** — reads the clicked element's text and parses prices with symbols or ISO codes (`$249.00`, `1.299,00 €`, `£51.77`, `PKR 3,990`, `Rs.3,990`, `12,800 JPY`), including prices split across spans (`$` + `249.00`). `Rs` is resolved from the site's country domain (`.pk` → PKR, `.in` → INR, …).
 - **Resilient locators** — stores ordered candidates: `#id` → unique `data-testid` / `data-test` / `data-qa` / `data-cy` / `itemprop` / `aria-label` / `name` → structural path → structural path anchored to the nearest ancestor with an `id`.
-- **Real-page checks** — `chrome.alarms` wakes the service worker every 1/5/15/30/60 minutes. Each watch is loaded in one reused, inactive "checker" tab in your own profile (real JS, your cookies, your region) and the price is re-read.
+- **Real-page checks** — `chrome.alarms` wakes the service worker every 5 minutes. Each watch is loaded in one reused, inactive "checker" tab in your own profile (real JS, your cookies, your region) and the price is re-read.
 - **Notifications** — desktop notification (`Price dropped: $249.00 → $199.00` / `Price increased: …` with product title, percent and host) plus an optional phone push via ntfy. Clicking a desktop notification focuses the product tab or opens it; tapping the push opens the product page.
 - **Failure handling** — if the price element is missing, the page did not load, or the text is not a price, the last good price is kept, the card shows a warning, and nothing is notified. The next successful read compares against the last good price.
-- **Popup** — current price, last-change badge, status, per-watch Check / Remove, Check all, interval, Notify on change, and the optional Phone push (ntfy) topic with **Send test**.
+- **Popup** — a light, Chrome-native layout: current price, last-change line (`↓ $50.00 (20.1%)` / `↑ $20.00 (8.0%)`), status, per-watch Check / Remove, Check all, Notify on change, and the optional Phone push (ntfy) topic with **Send test**. Checks always run every 5 minutes; there is no interval setting.
 
 ## Install
 
 The extension is not on the Chrome Web Store; it is loaded unpacked from source.
 
-1. Download this repository: on GitHub choose **Code → Download ZIP**, or download `watcher-price-0.2.0.zip` from the [Releases](https://github.com/Rayyan-Wahid/watcher-price/releases) page.
+1. Download this repository: on GitHub choose **Code → Download ZIP**, or download `watcher-price-0.3.0.zip` from the [Releases](https://github.com/Rayyan-Wahid/watcher-price/releases) page.
 2. Unzip it somewhere permanent (the folder must contain `manifest.json`).
 3. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and select the folder.
 4. Pin **Watcher — Price** to the toolbar. Open a product page, click the icon, click **Watch price on this page**, then click the price.
@@ -85,7 +85,7 @@ The local fixture page exists only to make price changes deterministic. `real-si
 ## How it works
 
 - **Picking** — `picker.js` walks up to 5 ancestors (text ≤ 100 chars) to find the deepest element that parses as a price, preferring one that carries a currency symbol. It stores the element's locator candidates, the current price and the page title/URL.
-- **Checking** — one inactive checker tab navigates to the watch URL, waits for load, injects `price-core.js`, and runs a self-contained extractor over the locator candidates (retrying up to 5 times while a JS-rendered price settles).
+- **Checking** — one inactive checker tab navigates to the watch URL, waits for load, injects `price-core.js`, and runs a self-contained extractor over the locator candidates (retrying up to 5 times while a JS-rendered price settles). The alarm runs every 5 minutes.
 - **Change detection** — a difference of at least 0.005 triggers one notification per change and appends to the watch history. The same price is not re-notified. Clicking the same price element again refreshes the existing watch instead of duplicating it.
 - **Notifications** — desktop notification via `chrome.notifications`; optional ntfy JSON publish (`POST` to the server root with `topic`, `title`, `message`, `click`, `priority`, `tags`).
 
@@ -95,7 +95,7 @@ The local fixture page exists only to make price changes deterministic. `real-si
 - If an element shows several prices (`$249.00 $199.00`), the first currency-tagged number is watched. Hover the tooltip before clicking; click the specific number when the site splits it into its own node. On a page with several products, click the exact price you want — one watch monitors one price element. Prefer product detail pages over listing/search pages, whose order can change.
 - Variant-dependent prices (colour/size selection, location, login-only prices) reflect the page's default state unless the URL or default selection already shows the variant you want.
 - Sites that rebuild their DOM between visits can miss the structural fallback; the watch then reads *not found* instead of guessing, keeps the last good price and does not notify.
-- Polling is every N minutes while the browser is running; it is not for drops that sell out in seconds, and it does not run while the browser is closed or the computer sleeps (the alarm fires on wake).
+- Polling is every 5 minutes while the browser is running; it is not for drops that sell out in seconds, and it does not run while the browser is closed or the computer sleeps (the alarm fires on wake).
 - Currency is inferred from symbols/codes in the price text; unknown currencies still track the number but format without a symbol.
 - ntfy push requires the browser to be running to send; messages are only as private as the topic/server you choose.
 

@@ -231,11 +231,11 @@ try {
   console.log('\n4. Real popup now lists the watch');
   await openRealPopup();
   await waitFor(async () => { try { return await popup.evaluate("!!document.querySelector('.watch')"); } catch (e) { return false; } }, { label: 'watch card in popup', timeout: 8000 });
-  const ps = JSON.parse(await popup.evaluate("JSON.stringify({ price: (document.querySelector('.w-price') || {}).textContent, title: (document.querySelector('.w-title') || {}).textContent, host: (document.querySelector('.w-host') || {}).textContent, sub: (document.querySelector('.w-sub') || {}).textContent, status: (document.querySelector('.status-text') || {}).textContent, emptyHidden: document.getElementById('empty').hidden, interval: document.getElementById('interval').value, badges: document.querySelectorAll('.w-badge').length })"));
+  const ps = JSON.parse(await popup.evaluate("JSON.stringify({ price: (document.querySelector('.w-price') || {}).textContent, title: (document.querySelector('.w-title') || {}).textContent, host: (document.querySelector('.w-host') || {}).textContent, sub: (document.querySelector('.w-sub') || {}).textContent, status: (document.querySelector('.status-text') || {}).textContent, emptyHidden: document.getElementById('empty').hidden, changes: document.querySelectorAll('.w-change').length })"));
   console.log('  popup:', JSON.stringify(ps));
   check('popup shows the live price', ps.price === expectedFmt, ps.price);
   check('popup shows the product title and host', ps.title.includes('Straight Shirt 2PCSTFGQ439S Sapphire PK') && ps.host === new URL(pageUrl).host, { title: ps.title, host: ps.host });
-  check('popup says "No change yet" and hides the empty state', ps.sub.includes('No change yet') && ps.badges === 0 && ps.emptyHidden === true, ps);
+  check('popup says "No change yet" and hides the empty state', ps.sub.includes('No change yet') && ps.changes === 0 && ps.emptyHidden === true, ps);
   await sleep(450);
   await popupShot('04-popup-watching.png');
 
@@ -256,14 +256,14 @@ try {
   let popupAfter = null;
   try {
     popupAfter = await waitFor(async () => {
-      const s = JSON.parse(await popup.evaluate("JSON.stringify({ status: (document.querySelector('.status-text') || {}).textContent || '', sub: (document.querySelector('.w-sub') || {}).textContent || '', badge: document.querySelectorAll('.w-badge').length, checking: !!document.querySelector('.w-actions button').disabled })"));
+      const s = JSON.parse(await popup.evaluate("JSON.stringify({ status: (document.querySelector('.status-text') || {}).textContent || '', sub: (document.querySelector('.w-sub') || {}).textContent || '', changes: document.querySelectorAll('.w-change').length, checking: !!document.querySelector('.w-actions button').disabled })"));
       return s.status.startsWith('Checked ') && !s.checking ? s : null;
     }, { label: 'popup status to update', timeout: 8000 });
   } catch (e) { console.log('  (popup was not readable after the check: ' + e.message + ')'); }
   if (popupAfter) {
     console.log('  popup after check:', JSON.stringify(popupAfter));
     check('popup updates itself to "Checked just now"', popupAfter.status === 'Checked just now', popupAfter.status);
-    check('popup still shows no price change', popupAfter.badge === 0 && popupAfter.sub.includes('No change yet'));
+    check('popup still shows no price change', popupAfter.changes === 0 && popupAfter.sub.includes('No change yet'));
     await sleep(300);
     await popupShot('05-popup-checked.png');
   } else {

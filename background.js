@@ -8,7 +8,8 @@ const STORE_KEY = 'watches';
 const SETTINGS_KEY = 'settings';
 const CHECK_TAB_KEY = 'checkerTabId';
 const TICK = 'watcher-tick';
-const DEFAULT_SETTINGS = { intervalMin: 5, notify: true, ntfyUrl: '' };
+const CHECK_PERIOD_MIN = 5;
+const DEFAULT_SETTINGS = { notify: true, ntfyUrl: '' };
 const MAX_HISTORY = 100;
 const LOAD_TIMEOUT_MS = 30000;
 const SETTLE_MS = 400;
@@ -39,18 +40,16 @@ async function getSettings() {
 function updateBadge(watches) {
   const n = (watches || []).length;
   chrome.action.setBadgeText({ text: n ? String(n) : '' }).catch(() => {});
-  chrome.action.setBadgeBackgroundColor({ color: '#2563eb' }).catch(() => {});
+  chrome.action.setBadgeBackgroundColor({ color: '#1a73e8' }).catch(() => {});
   if (chrome.action.setBadgeTextColor) chrome.action.setBadgeTextColor({ color: '#ffffff' }).catch(() => {});
 }
 
 /* ------------------------------------------------------------------- alarm */
 
 async function ensureAlarm() {
-  const { intervalMin } = await getSettings();
-  const period = Math.max(1, Number(intervalMin) || DEFAULT_SETTINGS.intervalMin);
   const existing = await chrome.alarms.get(TICK);
-  if (!existing || existing.periodInMinutes !== period) {
-    await chrome.alarms.create(TICK, { delayInMinutes: period, periodInMinutes: period });
+  if (!existing || existing.periodInMinutes !== CHECK_PERIOD_MIN) {
+    await chrome.alarms.create(TICK, { delayInMinutes: CHECK_PERIOD_MIN, periodInMinutes: CHECK_PERIOD_MIN });
   }
 }
 
@@ -423,12 +422,6 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       else await enqueue(() => checkAll());
       sendResponse({ ok: true });
     })().catch((e) => sendResponse({ ok: false, error: String((e && e.message) || e) }));
-    return true;
-  }
-  if (msg.type === 'settingsChanged') {
-    ensureAlarm()
-      .then(() => sendResponse({ ok: true }))
-      .catch((e) => sendResponse({ ok: false, error: String((e && e.message) || e) }));
     return true;
   }
   if (msg.type === 'testNtfy') {

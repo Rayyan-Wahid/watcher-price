@@ -218,10 +218,10 @@ try {
   await popup.waitForSelector('.watch');
   const fmt = (v, c) => popup.evaluate(([a, b]) => WatcherPrice.formatPrice(a, b), [v, c]);
   check('popup lists the watch at its current price', (await popup.locator('.w-price').textContent()) === (await fmt(249, 'USD')));
-  check('popup shows no change yet', (await popup.locator('.w-badge').count()) === 0 && (await popup.locator('.w-sub').textContent()).includes('No change yet'));
+  check('popup shows no change yet', (await popup.locator('.w-change').count()) === 0 && (await popup.locator('.w-sub').textContent()).includes('No change yet'));
   check('popup title is the page title', (await popup.locator('.w-title').textContent()).includes('Test Shirt'));
   check('popup empty state is hidden', await popup.locator('#empty').isHidden());
-  check('popup interval reflects the setting', (await popup.locator('#interval').inputValue()) === '5');
+  check('popup has no check-interval control (checks are fixed at 5 minutes)', (await popup.locator('#interval').count()) === 0);
 
   // The popup-as-tab is not a product page: the button must refuse with a hint, not crash
   await popup.click('#pick');
@@ -237,9 +237,10 @@ try {
   check('drop detected: value 249 -> 199', w.lastChange && w.lastChange.from === 249 && w.lastChange.to === 199 && w.lastChange.dir === 'down', w.lastChange);
   check('drop percent computed', Math.abs(w.lastChange.pct - (-20.08)) < 0.02, w.lastChange.pct);
   check('history appended', w.history.length === 2 && w.history[1].v === 199);
-  await popup.waitForSelector('.w-badge.down');
+  await popup.waitForSelector('.w-change.down');
   check('popup price updated to ' + (await fmt(199, 'USD')), (await popup.locator('.w-price').textContent()) === (await fmt(199, 'USD')));
-  check('popup shows a down badge', ((await popup.locator('.w-badge.down').textContent()) || '').includes(await fmt(50, 'USD')));
+  const downText = ((await popup.locator('.w-change.down').textContent()) || '');
+  check('popup shows a down change as plain colored text', downText.startsWith('↓ ') && downText.includes(await fmt(50, 'USD')) && downText.includes('(20.1%)'), downText);
   check('popup sub line names the old price', (await popup.locator('.w-sub').textContent()).includes('Dropped from ' + (await fmt(249, 'USD'))));
   const calls1 = await waitFor(async () => { const c = await getNotifCalls(); return c.length === 1 ? c : null; }, { label: 'drop notification' });
   check('notification title: dropped 249 -> 199', calls1[0].title === `Price dropped: ${await fmt(249, 'USD')} → ${await fmt(199, 'USD')}`, calls1[0].title);
@@ -265,8 +266,9 @@ try {
   await popup.locator('.watch .w-actions button').first().click();
   w = await waitFor(async () => { const x = (await getWatches())[0]; return x && x.value === 219.5 && x.lastChange && x.lastChange.at !== changedBefore ? x : null; }, { label: 'price rise applied' });
   check('rise detected: 199 -> 219.50', w.lastChange.from === 199 && w.lastChange.to === 219.5 && w.lastChange.dir === 'up' && w.lastChange.pct > 0, w.lastChange);
-  await popup.waitForSelector('.w-badge.up');
-  check('popup swaps to an up badge', (await popup.locator('.w-badge.down').count()) === 0 && ((await popup.locator('.w-badge.up').textContent()) || '').includes(await fmt(20.5, 'USD')));
+  await popup.waitForSelector('.w-change.up');
+  const upText = ((await popup.locator('.w-change.up').textContent()) || '');
+  check('popup swaps to an up change', (await popup.locator('.w-change.down').count()) === 0 && upText.startsWith('↑ ') && upText.includes(await fmt(20.5, 'USD')) && upText.includes('(10.3%)'), upText);
   const calls2 = await waitFor(async () => { const c = await getNotifCalls(); return c.length === 2 ? c : null; }, { label: 'rise notification' });
   check('notification title: increased 199 -> 219.50', calls2[1].title === `Price increased: ${await fmt(199, 'USD')} → ${await fmt(219.5, 'USD')}`, calls2[1].title);
   check('rise notification shows a positive percent', calls2[1].message.includes('+10.3%'), calls2[1].message);
