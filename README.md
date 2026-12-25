@@ -30,6 +30,23 @@ Updates: `git pull` (or download the newer ZIP) and click **Reload** on `chrome:
 
 Manifest permissions: `storage`, `alarms`, `notifications`, `scripting`, `activeTab`, and `host_permissions` for `http://*/*` and `https://*/*` (needed to open pages in the checker tab and read the price). Nothing is sent anywhere unless you configure phone push.
 
+## Try it locally (optional)
+
+To see an alert without waiting for a real store to change its price, run the included demo page. It needs Node.js and works from the repo folder or an unzipped release:
+
+```powershell
+node demo\server.mjs
+```
+
+Open **http://127.0.0.1:8787** in Chrome, then:
+
+1. Watch the price: click the Watcher icon → **Watch price on this page** → click **$249.00**.
+2. On the demo page click **Set price to $199.00**. The page reloads with the new price.
+3. Click the Watcher icon → **Check**. The row should show **$199.00** `↓ $50.00 (20.1%)`, and a desktop notification `Price dropped: $249.00 → $199.00` should appear.
+4. Click **Set price to $319.00**, then **Check** again to test an increase (`Price increased: $199.00 → $319.00`). If ntfy is configured, the phone push arrives at the same time.
+
+`Ctrl+C` stops the demo server. If desktop notifications stay silent, check that Windows notifications are enabled for Google Chrome and that Focus Assist / Do Not Disturb is off.
+
 ## Phone push (optional, ntfy)
 
 Desktop notifications work with no setup. To also get alerts on your phone:
@@ -56,7 +73,8 @@ Notes:
 | `background.js` | Storage, alarm, checker tab, locator re-resolution, change detection, desktop + ntfy notifications |
 | `picker.js` | Hover highlight + tooltip, locator builder, save message, toasts |
 | `popup.html` / `popup.css` / `popup.js` | Popup UI |
-| `icons/` | PNG icons |
+| `icons/` | Flat price-tag PNG icons |
+| `demo/server.mjs` | Optional local price-change page for manual testing (`node demo\server.mjs`) |
 | `docs/` | Screenshots used in this README |
 
 ## Tests
